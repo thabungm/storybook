@@ -21,7 +21,7 @@ const StyleDecorator: DecoratorFunction = (Story) => (
   </>
 );
 
-const Component = ({ id, header, detail }: any) => {
+const Component = ({ id, header, detail, loadFailed }: any) => {
   const element = document.querySelector('.' + id);
   if (!element) {
     throw new Error('Element not found');
@@ -35,8 +35,11 @@ const Component = ({ id, header, detail }: any) => {
     document.getElementById('error-stack')!.innerHTML = ansiConverter.toHtml(detail);
   }
 
+  const copy = element.cloneNode(true) as HTMLElement;
+  copy.classList.toggle('sb-load-failed', Boolean(loadFailed));
+
   // remove the ids, otherwise chromatic will assume the story failed to render
-  const content = element.outerHTML.replace('error-message', '').replace('error-stack', '');
+  const content = copy.outerHTML.replace('error-message', '').replace('error-stack', '');
 
   // remove the content, otherwise chromatic will assume the story failed to render
   document.getElementById('error-message')!.innerHTML = '';
@@ -84,6 +87,21 @@ export const MyError = {
 
 export const MyErrorWithCustomCSS = {
   ...MyError,
+  decorators: [StyleDecorator],
+};
+
+export const LoadError = {
+  args: {
+    loadFailed: true,
+    header:
+      'Failed to fetch dynamically imported module: http://localhost:6006/src/Button.stories.tsx',
+    detail:
+      'TypeError: Failed to fetch dynamically imported module: http://localhost:6006/src/Button.stories.tsx',
+  },
+};
+
+export const LoadErrorWithCustomCSS = {
+  ...LoadError,
   decorators: [StyleDecorator],
 };
 

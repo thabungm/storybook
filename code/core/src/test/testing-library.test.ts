@@ -26,6 +26,8 @@ const placeholderMarkers = [
   'sb-preparing-docs',
   'sb-nopreview',
   'sb-errordisplay',
+  'sb-noscript',
+  'sb-errordisplay_loadfailed',
 ];
 
 const errorMessage = async (fn: () => unknown) => {
@@ -89,6 +91,31 @@ describe('DOM dumps in failing queries', () => {
 
     expect(message).toContain('<html');
     expectStoryWithoutPlaceholders(message);
+  });
+
+  it('leaves the no-JavaScript note and the load-failure guidance out of DOM dumps (explain-blank-storybook-page AC10)', async () => {
+    expect(previewBody).toContain('sb-noscript');
+    expect(previewBody).toContain('sb-errordisplay_loadfailed');
+    expect(previewBody).toContain('This Storybook needs JavaScript');
+
+    const messages = [
+      await errorMessage(() => screen.getByText('Missing')),
+      await errorMessage(() => screen.findByText('Missing', {}, { timeout: 50 })),
+      await errorMessage(() =>
+        waitFor(
+          () => {
+            throw new Error('still waiting');
+          },
+          { timeout: 50 }
+        )
+      ),
+    ];
+
+    for (const message of messages) {
+      expectStoryWithoutPlaceholders(message);
+      expect(message).not.toContain('This Storybook needs JavaScript');
+      expect(message).not.toContain('could not load a file');
+    }
   });
 
   it('keeps canvas query errors scoped to the story', async () => {

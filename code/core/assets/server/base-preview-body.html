@@ -1,3 +1,14 @@
+<noscript class="sb-noscript sb-wrapper">
+  <div class="sb-noscript_main">
+    <h1 class="sb-heading">This Storybook needs JavaScript</h1>
+    <p>
+      JavaScript is turned off or blocked in this browser, so Storybook can't show this story or
+      documentation page. Turn JavaScript on, or check whether a browser extension or a network
+      setting is blocking it, then reload the page.
+    </p>
+  </div>
+</noscript>
+
 <div class="sb-preparing-story sb-wrapper">
   <div class="sb-loader"></div>
 </div>
@@ -84,11 +95,11 @@
 <div class="sb-errordisplay sb-wrapper">
   <div class="sb-errordisplay_main">
     <h1 id="error-message"></h1>
-    <p>
+    <p class="sb-errordisplay_config">
       The component failed to render properly, likely due to a configuration issue in Storybook.
       Here are some common causes and how you can address them:
     </p>
-    <ol>
+    <ol class="sb-errordisplay_config">
       <li>
         <strong>Missing Context/Providers</strong>: You can use decorators to supply specific
         contexts or providers, which are sometimes necessary for components to render correctly. For
@@ -114,6 +125,24 @@
         >.
       </li>
     </ol>
+    <p class="sb-errordisplay_loadfailed">
+      Storybook could not load a file it needs to show this page. Common causes:
+    </p>
+    <ol class="sb-errordisplay_loadfailed">
+      <li>
+        <strong>Network problem</strong>: The connection dropped, or a browser extension, firewall
+        or proxy blocked the request.
+      </li>
+      <li>
+        <strong>New deployment</strong>: Storybook was deployed again and the old file no longer
+        exists.
+      </li>
+      <li>
+        <strong>Build error</strong>: In development, the dev server could not build the file. Check
+        the terminal where Storybook runs.
+      </li>
+    </ol>
+    <p class="sb-errordisplay_loadfailed">Reload the page to try again.</p>
     <pre class="sb-errordisplay_code"><code id="error-stack"></code></pre>
   </div>
 </div>

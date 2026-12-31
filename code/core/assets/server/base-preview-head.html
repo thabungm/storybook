@@ -123,6 +123,15 @@
     text-align: center;
   }
 
+  .sb-noscript_main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 30px;
+    border-radius: 10px;
+    background: rgb(247, 247, 247);
+    color: rgb(46, 52, 56);
+  }
+
   .sb-errordisplay {
     background: #f6f9fc;
     color: black;
@@ -202,6 +211,12 @@
 
   .sb-errordisplay_main a {
     color: currentColor;
+  }
+
+  /* Show the guidance for a file that failed to download instead of the configuration guidance */
+  .sb-errordisplay.sb-load-failed .sb-errordisplay_config,
+  .sb-errordisplay:not(.sb-load-failed) .sb-errordisplay_loadfailed {
+    display: none;
   }
 
   .sb-errordisplay_main .sb-errordisplay_code {
@@ -491,4 +506,50 @@
     // eslint-disable-next-line no-console
     console.warn('unable to connect to top frame for connecting dev tools');
   }
+</script>
+
+<script>
+  /* globals window, document */
+  // Shows the error box instead of a blank page when a module script failed to download and the
+  // preview never started.
+  (function () {
+    var failedSrc = null;
+    window.addEventListener(
+      'error',
+      function (event) {
+        var target = event.target;
+        if (
+          failedSrc === null &&
+          target &&
+          target.tagName === 'SCRIPT' &&
+          target.type === 'module'
+        ) {
+          failedSrc = target.src || '';
+        }
+      },
+      true
+    );
+    window.addEventListener('load', function () {
+      var root = document.getElementById('storybook-root');
+      var errorDisplay = document.querySelector('body > .sb-errordisplay');
+      var header = document.getElementById('error-message');
+      var detail = document.getElementById('error-stack');
+      if (
+        failedSrc === null ||
+        window.__STORYBOOK_PREVIEW__ ||
+        !document.getElementById('storybook-docs') ||
+        !root ||
+        root.childElementCount > 0 ||
+        !errorDisplay ||
+        !header ||
+        !detail
+      ) {
+        return;
+      }
+      header.textContent = 'Storybook could not load the preview';
+      detail.textContent = failedSrc;
+      errorDisplay.classList.add('sb-load-failed');
+      document.body.classList.add('sb-show-errordisplay');
+    });
+  })();
 </script>

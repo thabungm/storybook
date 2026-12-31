@@ -6,7 +6,7 @@ export interface View<TStorybookRoot> {
 
   prepareForDocs(options?: { scrollReset?: boolean }): TStorybookRoot;
 
-  showErrorDisplay(err: { message?: string; stack?: string }): void;
+  showErrorDisplay(err: { name?: string; message?: string; stack?: string }): void;
 
   showNoPreview(): void;
 

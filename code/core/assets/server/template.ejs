@@ -55,6 +55,16 @@
       #storybook-root[hidden] {
         display: none !important;
       }
+
+      .sb-noscript,
+      .sb-load-error {
+        max-width: 70ch;
+        margin: 40px auto;
+        padding: 0 20px;
+        font-family: 'Nunito Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+        line-height: 1.5;
+        color: #2e3438;
+      }
     </style>
 
     <% files.css.forEach(file => { %>
@@ -63,6 +73,25 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div class="sb-noscript">
+        <h1>This Storybook needs JavaScript</h1>
+        <p>
+          JavaScript is turned off or blocked in this browser, so Storybook can't show its stories
+          and documentation. Turn JavaScript on, or check whether a browser extension or a network
+          setting is blocking it, then reload the page.
+        </p>
+      </div>
+    </noscript>
+    <div id="sb-manager-load-error" class="sb-load-error" role="alert" hidden>
+      <h1>Storybook could not load</h1>
+      <p>
+        A file that Storybook needs could not be downloaded. The network connection may have
+        dropped, a browser extension, firewall or proxy may have blocked the file, or Storybook may
+        have been deployed again and the old file removed. Reload the page to try again. If you run
+        this Storybook yourself, check the terminal where it runs for errors.
+      </p>
+    </div>
 
     <% if (typeof globals !== 'undefined' && Object.keys(globals).length) { %>
     <script>
@@ -74,7 +103,13 @@
     </script>
     <% } %>
 
-    <script type="module">
+    <script>
+      // A module script fires "error" when any file in its import graph fails to download.
+      function __onStorybookManagerLoadingError() {
+        document.getElementById('sb-manager-load-error').hidden = false;
+      }
+    </script>
+    <script type="module" onerror="__onStorybookManagerLoadingError()">
       import './sb-manager/globals-runtime.js';
 
       <% files.js.forEach(file => { %>

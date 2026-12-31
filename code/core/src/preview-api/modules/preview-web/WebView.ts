@@ -7,6 +7,7 @@ import { dedent } from 'ts-dedent';
 
 import { isReduceMotionEnabled } from '../../../shared/utils/is-reduced-motion-enabled.ts';
 import type { View } from './View.ts';
+import { isModuleLoadError } from './isModuleLoadError.ts';
 
 const { document } = globalThis;
 
@@ -168,7 +169,7 @@ export class WebView implements View<HTMLElement> {
     });
   }
 
-  showErrorDisplay({ message = '', stack = '' }) {
+  showErrorDisplay({ name = '', message = '', stack = '' }) {
     let header = message;
     let detail = stack;
     const parts = message.split('\n');
@@ -179,6 +180,12 @@ export class WebView implements View<HTMLElement> {
 
     document.getElementById('error-message')!.innerHTML = ansiConverter.toHtml(header);
     document.getElementById('error-stack')!.innerHTML = ansiConverter.toHtml(detail);
+
+    // A file that failed to download is not a configuration issue, so the box swaps its guidance.
+    document
+      .getElementById('error-message')!
+      .closest('.sb-errordisplay')
+      ?.classList.toggle('sb-load-failed', isModuleLoadError({ name, message }));
 
     this.showMode(Mode.ERROR);
   }

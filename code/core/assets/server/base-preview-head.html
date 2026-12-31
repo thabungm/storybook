@@ -527,7 +527,8 @@
           failedSrc = target.src || '';
         }
       },
-      false
+      // A script's "error" event does not bubble, so window only sees it in the capture phase.
+      true
     );
     window.addEventListener('load', function () {
       var root = document.getElementById('storybook-root');
